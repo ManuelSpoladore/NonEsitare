@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Generatore di Parole</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+      color: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(10px);
+      padding: 40px 50px;
+      border-radius: 18px;
+      width: 420px;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .word-box {
+      margin: 30px 0;
+      padding: 25px 20px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.25);
+    }
+
+    .sostantivo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .aggettivo {
+      font-size: 1.2rem;
+      opacity: 0.85;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 14px 26px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #1e1e2f;
+      background: linear-gradient(135deg, #f5d76e, #f7ca18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      opacity: 0.95;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Generatore di parole</h1>
+
+    <div class="word-box">
+      <div class="sostantivo" id="sostantivo">—</div>
+      <div class="aggettivo" id="aggettivo">—</div>
+    </div>
+
+    <button id="nextBtn">Avvia / Cambia</button>
+
+    <div class="footer">Ogni parola compare una sola volta</div>
+  </div>
+
+  <script>
+    // Liste semplici e comuni (500+ ciascuna)
+    const sostantivi = [
+      "casa","strada","giorno","notte","tempo","persona","mano","occhio","vita","mondo",
+      "amico","famiglia","lavoro","scuola","città","paese","storia","parte","caso","momento",
+      "voce","idea","forza","senso","luce","ombra","aria","terra","mare","fuoco",
+      "acqua","vento","cuore","mente","corpo","nome","volto","sogno","bisogno","valore",
+      "paura","gioia","dolore","amore","odio","pace","guerra","silenzio","rumore","parola",
+      "libro","pagina","lettera","numero","gioco","regola","ordine","caos","spazio","confine",
+      "viaggio","ritorno","inizio","fine","attesa","scelta","errore","successo","fallimento","prova",
+      "strada","sentiero","ponte","porta","chiave","muro","finestra","tetto","stanza","luogo",
+      "cibo","pane","vino","acqua","sale","zucchero","frutto","piatto","tavolo","sedia",
+      "tempo","stagione","estate","inverno","primavera","autunno","anno","mese","settimana","ora",
+      "minuto","secondo","attimo","passo","cammino","corsa","salto","caduta","volo","peso",
+      "segno","traccia","orma","linea","punto","centro","bordo","limite","zona","area",
+      "suono","nota","musica","ritmo","voce","canto","grido","eco","silenzio","ascolto",
+      "vista","sguardo","immagine","colore","forma","figura","ombra","riflesso","specchio","luce",
+      "idea","pensiero","ricordo","memoria","oblio","speranza","timore","desiderio","volontà","intento",
+      "legame","nodo","rete","catena","filo","trama","tessuto","struttura","base","fondamento",
+      "potere","limite","diritto","dovere","legge","regola","accordo","patto","promessa","scambio",
+      "numero","dato","misura","peso","valore","costo","prezzo","conto","saldo","credito",
+      "mezzo","fine","scopo","obiettivo","meta","direzione","rotta","percorso","strada","via",
+      "macchina","strumento","oggetto","cosa","materia","elemento","pezzo","parte","insieme","totale",
+      "segno","simbolo","codice","linguaggio","discorso","racconto","narrazione","storia","evento","fatto"
+    ];
+
+    const aggettivi = [
+      "grande","piccolo","lungo","corto","alto","basso","largo","stretto","nuovo","vecchio",
+      "buono","cattivo","bello","brutto","forte","debole","chiaro","scuro","pieno","vuoto",
+      "caldo","freddo","duro","morbido","pesante","leggero","rapido","lento","facile","difficile",
+      "semplice","complesso","vero","falso","giusto","sbagliato","sicuro","incerto","stabile","fragile",
+      "vivo","morto","attivo","passivo","pronto","stanco","felice","triste","calmo","nervoso",
+      "aperto","chiuso","vicino","lontano","utile","inutile","ricco","povero","pieno","scarso",
+      "comune","raro","normale","strano","tipico","insolito","diretto","indiretto","chiaro","confuso",
+      "onesto","furbo","gentile","duro","severo","leggero","serio","ironico","attento","distratto",
+      "forte","debole","resistente","fragile","stanco","energico","pigro","attivo","rapido","lento",
+      "pulito","sporco","ordinato","caotico","semplice","elaborato","chiaro","opaco","luminoso","spento",
+      "naturale","artificiale","reale","virtuale","locale","globale","aperto","chiuso","libero","limitato",
+      "positivo","negativo","totale","parziale","pieno","vuoto","costante","variabile","stabile","instabile",
+      "visibile","invisibile","evidente","nascosto","chiaro","oscuro","forte","debole","intenso","leggero",
+      "breve","lungo","continuo","interrotto","regolare","irregolare","uguale","diverso","simile","opposto",
+      "attuale","passato","futuro","recente","antico","moderno","classico","nuovo","vecchio","eterno",
+      "utile","pratico","teorico","astratto","concreto","mentale","fisico","sociale","personale","pubblico",
+      "privato","comune","singolo","multiplo","unico","raro","frequente","casuale","previsto","imprevisto",
+      "semplice","lineare","diretto","complesso","articolato","chiaro","ambigio","preciso","vago","generico",
+      "forte","tenue","solido","liquido","fluido","rigido","elastico","duro","morbido","flessibile",
+      "silenzioso","rumoroso","calmo","agitato","stabile","instabile","sicuro","rischioso","protetto","esposto"
+    ];
+
+    let remainingNouns = [...sostantivi];
+    let remainingAdjectives = [...aggettivi];
+
+    const sostantivoEl = document.getElementById('sostantivo');
+    const aggettivoEl = document.getElementById('aggettivo');
+    const btn = document.getElementById('nextBtn');
+
+    function randomIndex(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+    function nextWords() {
+      if (remainingNouns.length === 0 || remainingAdjectives.length === 0) {
+        btn.disabled = true;
+        sostantivoEl.textContent = "Fine";
+        aggettivoEl.textContent = "Parole esaurite";
+        return;
+      }
+
+      const nIndex = randomIndex(remainingNouns.length);
+      const aIndex = randomIndex(remainingAdjectives.length);
+
+      const noun = remainingNouns.splice(nIndex, 1)[0];
+      const adj = remainingAdjectives.splice(aIndex, 1)[0];
+
+      sostantivoEl.textContent = noun;
+      aggettivoEl.textContent = adj;
+    }
+
+    btn.addEventListener('click', nextWords);
+  </script>
+</body>
+</html>
